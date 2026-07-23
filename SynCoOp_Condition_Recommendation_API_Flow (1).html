@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SynCoOp × Condition Recommendation API — Decision Flow</title>
+<style>
+  :root{
+    --bg:#ffffff; --surface:#f7f8fa; --border:#dde1e6;
+    --text-primary:#1c2b3a; --text-secondary:#5b6672; --text-accent:#2bbcb8;
+    --bg-accent:#e6f7f6; --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:32px 16px; background:var(--surface);
+    font-family:'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color:var(--text-primary);
+  }
+  .wrap{max-width:760px;margin:0 auto;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:28px 28px 32px}
+  h1{font-size:19px;font-weight:600;margin:0 0 4px}
+  .sub{font-size:13px;color:var(--text-secondary);margin:0 0 20px}
+  .th{font-size:14px;font-weight:500}
+  .ts{font-size:12px}
+  .arr{stroke:#8a93a0;stroke-width:1.5;fill:none}
+  g.stp{cursor:pointer}
+  g.stp:hover rect,g.stp:hover polygon{stroke-width:1.5}
+  g.sel rect,g.sel polygon{stroke-width:2.5}
+  .g-teal rect{fill:#E1F5EE;stroke:#0F6E56}.g-teal .th{fill:#085041}.g-teal .ts{fill:#0F6E56}
+  .g-purple rect{fill:#EEEDFE;stroke:#534AB7}.g-purple .th{fill:#3C3489}.g-purple .ts{fill:#534AB7}
+  .g-amber polygon{fill:#FAEEDA;stroke:#854F0B}.g-amber .th{fill:#633806}.g-amber .ts{fill:#854F0B}
+  .g-green rect{fill:#EAF3DE;stroke:#3B6D11}.g-green .th{fill:#27500A}.g-green .ts{fill:#3B6D11}
+  .g-coral rect{fill:#FAECE7;stroke:#993C1D}.g-coral .th{fill:#712B13}.g-coral .ts{fill:#993C1D}
+  .g-pink rect{fill:#FBEAF0;stroke:#993556}.g-pink .th{fill:#72243E}.g-pink .ts{fill:#993556}
+  .cap{margin-top:16px;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--text-secondary);background:var(--surface)}
+  table.dbt{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+  table.dbt td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+  table.dbt td:first-child{color:var(--text-secondary);width:170px;white-space:nowrap;font-weight:500}
+  table.dbt td:last-child{color:var(--text-primary)}
+  table.dbt tr.chg td{background:var(--bg-accent)}
+  table.dbt tr.chg td:last-child{color:#0F6E56;font-weight:600}
+  .topPick{font-weight:700;color:#0F6E56}
+  .legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:18px;font-size:12px;color:var(--text-secondary)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>SynCoOp × Condition Recommendation API</h1>
+  <p class="sub">Click any step in the diagram to see the database record state at that point. Highlighted rows indicate fields that changed at that step.</p>
+
+  <svg width="100%" viewBox="0 0 680 1100" role="img">
+    <title>SynCoOp condition recommendation decision flow</title>
+    <desc>Full flow including upload, Synthia round trip, template lookup, condition decision, API call and response, user validation, cached preference reuse, custom preference addition, and API recall.</desc>
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#8a93a0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+
+    <!-- Backend work background - polygon to exclude Step 1 -->
+    <path d="M 205 30 L 665 30 L 665 465 L 10 465 L 10 105 L 205 105 Z" fill="#f0f2f5" stroke="#d0d5dd" stroke-width="2" stroke-dasharray="6,4" opacity="0.6"/>
+    <text x="25" y="55" font-size="13" font-weight="700" fill="#5b6672">Backend</text>
+
+    <!-- Frontend user input background -->
+    <rect x="10" y="25" width="205" height="85" rx="8" fill="#fffde7" stroke="#f57f17" stroke-width="2" opacity="0.7"/>
+
+    <g id="n1" class="stp g-teal sel" onclick="selectStep(1)">
+      <rect x="20" y="40" width="185" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="112" y="58" text-anchor="middle" dominant-baseline="central">1 · Upload molecule</text>
+      <text class="ts" x="112" y="78" text-anchor="middle" dominant-baseline="central">Checking feasibility</text></g>
+    <line x1="205" y1="68" x2="232" y2="68" class="arr" marker-end="url(#ar)"/>
+
+    <g id="n2" class="stp g-teal" onclick="selectStep(2)">
+      <rect x="240" y="40" width="185" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="332" y="58" text-anchor="middle" dominant-baseline="central">2 · Send to Synthia</text>
+      <text class="ts" x="332" y="78" text-anchor="middle" dominant-baseline="central">Retrosynthesis request</text></g>
+    <line x1="425" y1="68" x2="452" y2="68" class="arr" marker-end="url(#ar)"/>
+
+    <g id="n3" class="stp g-purple" onclick="selectStep(3)">
+      <rect x="460" y="40" width="185" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="552" y="58" text-anchor="middle" dominant-baseline="central">3 · RDF received</text>
+      <text class="ts" x="552" y="78" text-anchor="middle" dominant-baseline="central">Feasible</text></g>
+    <path d="M552 96 L552 126 L112 126 L112 152" class="arr" marker-end="url(#ar)"/>
+
+    <g id="n4" class="stp g-purple" onclick="selectStep(4)">
+      <rect x="20" y="160" width="185" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="112" y="188" text-anchor="middle" dominant-baseline="central">4 · Template lookup</text></g>
+    <line x1="205" y1="188" x2="228" y2="188" class="arr" marker-end="url(#ar)"/>
+
+    <g id="n5" class="stp g-amber" onclick="selectStep(5)">
+      <polygon points="330,148 425,188 330,228 235,188" stroke-width="0.5"/>
+      <text class="ts" x="330" y="182" text-anchor="middle" dominant-baseline="central">Conditions found</text>
+      <text class="ts" x="330" y="197" text-anchor="middle" dominant-baseline="central">in template?</text></g>
+
+    <text class="ts" x="438" y="170" fill="#5b6672">Yes</text>
+    <line x1="425" y1="188" x2="452" y2="188" class="arr" marker-end="url(#ar)"/>
+    <g id="n6" class="stp g-green" onclick="selectStep(6)">
+      <rect x="460" y="160" width="185" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="552" y="178" text-anchor="middle" dominant-baseline="central">5a · Use template</text>
+      <text class="ts" x="552" y="198" text-anchor="middle" dominant-baseline="central">Template already present</text></g>
+
+    <text class="ts" x="342" y="252" fill="#5b6672">No</text>
+    <line x1="330" y1="228" x2="330" y2="272" class="arr" marker-end="url(#ar)"/>
+    <g id="n7" class="stp g-coral" onclick="selectStep(7)">
+      <rect x="215" y="280" width="230" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="330" y="298" text-anchor="middle" dominant-baseline="central">2a · Create Generic Template</text>
+      <text class="ts" x="330" y="318" text-anchor="middle" dominant-baseline="central">No API call</text></g>
+
+    <line x1="552" y1="216" x2="552" y2="272" class="arr" marker-end="url(#ar)"/>
+    <g id="n8" class="stp g-pink" onclick="selectStep(8)">
+      <rect x="460" y="280" width="185" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="552" y="298" text-anchor="middle" dominant-baseline="central">6 · Call Cond Rec API</text>
+      <text class="ts" x="552" y="318" text-anchor="middle" dominant-baseline="central">Send template payload</text></g>
+
+    <line x1="552" y1="336" x2="552" y2="392" class="arr" marker-end="url(#ar)"/>
+    <g id="n9" class="stp g-pink" onclick="selectStep(9)">
+      <rect x="460" y="400" width="185" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="552" y="418" text-anchor="middle" dominant-baseline="central">7 · Response received</text>
+      <text class="ts" x="552" y="438" text-anchor="middle" dominant-baseline="central">Condition Rec API</text></g>
+
+    <!-- Step 8 highlight background -->
+    <rect x="235" y="490" width="205" height="76" rx="8" fill="#fffde7" stroke="#f57f17" stroke-width="2" opacity="0.7"/>
+
+    <line x1="552" y1="456" x2="552" y2="500" class="arr"/>
+    <line x1="552" y1="500" x2="430" y2="500" class="arr" marker-end="url(#ar)"/>
+    <g id="n11" class="stp g-teal" onclick="selectStep(11)">
+      <rect x="245" y="500" width="185" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="337" y="518" text-anchor="middle" dominant-baseline="central">8 · User, orders→Ready</text>
+      <text class="ts" x="337" y="538" text-anchor="middle" dominant-baseline="central">Open to validate</text></g>
+
+    <!-- Step 8 branches to three options -->
+    <line x1="337" y1="556" x2="337" y2="575" class="arr"/>
+    <line x1="337" y1="575" x2="112" y2="575" class="arr" marker-end="url(#ar)"/>
+    <line x1="337" y1="575" x2="337" y2="590" class="arr" marker-end="url(#ar)"/>
+    <line x1="337" y1="575" x2="552" y2="575" class="arr" marker-end="url(#ar)"/>
+
+    <!-- 8a Option -->
+    <g id="n8a" class="stp g-coral" onclick="selectStep(18)">
+      <rect x="20" y="590" width="185" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="112" y="608" text-anchor="middle" dominant-baseline="central">8a · User validation</text>
+      <text class="ts" x="112" y="628" text-anchor="middle" dominant-baseline="central">Accepts model choice</text></g>
+
+    <!-- 8b Option -->
+    <g id="n8b" class="stp g-coral" onclick="selectStep(19)">
+      <rect x="245" y="590" width="185" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="337" y="608" text-anchor="middle" dominant-baseline="central">8b · User validation</text>
+      <text class="ts" x="337" y="628" text-anchor="middle" dominant-baseline="central">Alternative choice</text></g>
+
+    <!-- 8c Option -->
+    <g id="n8c" class="stp g-coral" onclick="selectStep(20)">
+      <rect x="460" y="590" width="185" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="552" y="608" text-anchor="middle" dominant-baseline="central">8c · User validation</text>
+      <text class="ts" x="552" y="628" text-anchor="middle" dominant-baseline="central">Custom choice</text></g>
+    <!-- From 8a: Two scenarios (9a, 9b) -->
+    <line x1="112" y1="646" x2="112" y2="670" class="arr"/>
+    <line x1="112" y1="670" x2="95" y2="670" class="arr"/>
+    <line x1="112" y1="670" x2="273" y2="670" class="arr"/>
+    <line x1="95" y1="670" x2="95" y2="700" class="arr" marker-end="url(#ar)"/>
+    <line x1="273" y1="670" x2="273" y2="700" class="arr" marker-end="url(#ar)"/>
+
+    <!-- From 8b: Connects to horizontal line between 9a and 9b -->
+    <line x1="337" y1="646" x2="337" y2="670" class="arr"/>
+    <line x1="337" y1="670" x2="184" y2="670" class="arr"/>
+
+    <!-- From 8c: New molecule (different SMILES) vs Same molecule (different choices) -->
+    <line x1="552" y1="646" x2="552" y2="680" class="arr"/>
+    <line x1="552" y1="680" x2="435" y2="680" class="arr"/>
+    <line x1="552" y1="680" x2="595" y2="680" class="arr"/>
+    <line x1="435" y1="680" x2="435" y2="700" class="arr" marker-end="url(#ar)"/>
+    <line x1="595" y1="680" x2="595" y2="700" class="arr" marker-end="url(#ar)"/>
+
+    <!-- 12a: New molecule (different SMILES) - API called -->
+    <g id="n12a" class="stp g-pink" onclick="selectStep(27)">
+      <rect x="360" y="700" width="150" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="435" y="718" text-anchor="middle" dominant-baseline="central">12a · New molecule</text>
+      <text class="ts" x="435" y="738" text-anchor="middle" dominant-baseline="central">API called</text></g>
+
+    <!-- From 12a: Three user selection scenarios -->
+    <line x1="435" y1="756" x2="435" y2="880" class="arr"/>
+    <line x1="435" y1="880" x2="195" y2="880" class="arr"/>
+    <line x1="195" y1="880" x2="355" y2="880" class="arr"/>
+    <line x1="355" y1="880" x2="515" y2="880" class="arr"/>
+    <line x1="195" y1="880" x2="195" y2="890" class="arr" marker-end="url(#ar)"/>
+    <line x1="355" y1="880" x2="355" y2="890" class="arr" marker-end="url(#ar)"/>
+    <line x1="515" y1="880" x2="515" y2="890" class="arr" marker-end="url(#ar)"/>
+
+    <!-- 13a: User selects model preference -->
+    <g id="n13a" class="stp g-green" onclick="selectStep(29)">
+      <rect x="120" y="890" width="150" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="195" y="908" text-anchor="middle" dominant-baseline="central">13a · Model pref</text>
+      <text class="ts" x="195" y="928" text-anchor="middle" dominant-baseline="central">Selected choice</text></g>
+
+    <!-- 13b: User selects custom choice -->
+    <g id="n13b" class="stp g-coral" onclick="selectStep(30)">
+      <rect x="280" y="890" width="150" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="355" y="908" text-anchor="middle" dominant-baseline="central">13b · Custom</text>
+      <text class="ts" x="355" y="928" text-anchor="middle" dominant-baseline="central">Outside choices</text></g>
+
+    <!-- 13c: User selects different choice from list -->
+    <g id="n13c" class="stp g-green" onclick="selectStep(31)">
+      <rect x="440" y="890" width="150" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="515" y="908" text-anchor="middle" dominant-baseline="central">13c · Other choice</text>
+      <text class="ts" x="515" y="928" text-anchor="middle" dominant-baseline="central">From choices list</text></g>
+
+    <!-- From 12b: Three user selection scenarios -->
+    <line x1="595" y1="756" x2="595" y2="980" class="arr"/>
+    <line x1="595" y1="980" x2="515" y2="980" class="arr"/>
+    <line x1="515" y1="980" x2="355" y2="980" class="arr"/>
+    <line x1="355" y1="980" x2="195" y2="980" class="arr"/>
+    <line x1="195" y1="980" x2="195" y2="990" class="arr" marker-end="url(#ar)"/>
+    <line x1="355" y1="980" x2="355" y2="990" class="arr" marker-end="url(#ar)"/>
+    <line x1="515" y1="980" x2="515" y2="990" class="arr" marker-end="url(#ar)"/>
+
+    <!-- 14a: User selects model preference -->
+    <g id="n14a" class="stp g-green" onclick="selectStep(32)">
+      <rect x="120" y="990" width="150" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="195" y="1008" text-anchor="middle" dominant-baseline="central">14a · Model pref</text>
+      <text class="ts" x="195" y="1028" text-anchor="middle" dominant-baseline="central">Selected model</text></g>
+
+    <!-- 14b: User selects other choice from list -->
+    <g id="n14b" class="stp g-green" onclick="selectStep(33)">
+      <rect x="280" y="990" width="150" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="355" y="1008" text-anchor="middle" dominant-baseline="central">14b · Other choice</text>
+      <text class="ts" x="355" y="1028" text-anchor="middle" dominant-baseline="central">From choices list</text></g>
+
+    <!-- 14c: User selects custom choice -->
+    <g id="n14c" class="stp g-coral" onclick="selectStep(34)">
+      <rect x="440" y="990" width="150" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="515" y="1008" text-anchor="middle" dominant-baseline="central">14c · Custom</text>
+      <text class="ts" x="515" y="1028" text-anchor="middle" dominant-baseline="central">Outside choices</text></g>
+
+    <!-- 12b: Same molecule (different choices) - API called -->
+    <g id="n12b" class="stp g-pink" onclick="selectStep(28)">
+      <rect x="520" y="700" width="150" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="595" y="716" text-anchor="middle" dominant-baseline="central" style="font-size:11px">12b · Same molecule</text>
+      <text class="ts" x="595" y="732" text-anchor="middle" dominant-baseline="central" style="font-size:10px">Choices different</text>
+      <text class="ts" x="595" y="746" text-anchor="middle" dominant-baseline="central" style="font-size:10px">(API Called)</text></g>
+
+    <!-- 9a: New molecule (different SMILES) - API called -->
+    <g id="n9a" class="stp g-pink" onclick="selectStep(21)">
+      <rect x="20" y="700" width="150" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="95" y="718" text-anchor="middle" dominant-baseline="central">9a · New molecule</text>
+      <text class="ts" x="95" y="738" text-anchor="middle" dominant-baseline="central">Different SMILES, API called</text></g>
+
+    <!-- 9b: Same molecule - No API call -->
+    <g id="n9b" class="stp g-purple" onclick="selectStep(22)">
+      <rect x="198" y="700" width="150" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="273" y="718" text-anchor="middle" dominant-baseline="central">9b · Same molecule</text>
+      <text class="ts" x="273" y="738" text-anchor="middle" dominant-baseline="central">No API call, cached pref</text></g>
+
+    <!-- From 9a: User selection branching -->
+    <line x1="95" y1="756" x2="95" y2="780" class="arr"/>
+    <line x1="95" y1="780" x2="70" y2="780" class="arr"/>
+    <line x1="95" y1="780" x2="205" y2="780" class="arr"/>
+    <line x1="70" y1="780" x2="70" y2="810" class="arr" marker-end="url(#ar)"/>
+    <line x1="205" y1="780" x2="205" y2="810" class="arr" marker-end="url(#ar)"/>
+
+    <!-- 10a: User selects from choices -->
+    <g id="n10a" class="stp g-green" onclick="selectStep(23)">
+      <rect x="10" y="810" width="120" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="70" y="828" text-anchor="middle" dominant-baseline="central">10a · Selection</text>
+      <text class="ts" x="70" y="848" text-anchor="middle" dominant-baseline="central">From choices</text></g>
+
+    <!-- 10b: User selects custom choice -->
+    <g id="n10b" class="stp g-coral" onclick="selectStep(24)">
+      <rect x="145" y="810" width="120" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="205" y="828" text-anchor="middle" dominant-baseline="central">10b · Custom</text>
+      <text class="ts" x="205" y="848" text-anchor="middle" dominant-baseline="central">Outside choices</text></g>
+
+    <!-- From 9b: User selection branching -->
+    <line x1="273" y1="756" x2="273" y2="780" class="arr"/>
+    <line x1="273" y1="780" x2="340" y2="780" class="arr"/>
+    <line x1="273" y1="780" x2="475" y2="780" class="arr"/>
+    <line x1="340" y1="780" x2="340" y2="810" class="arr" marker-end="url(#ar)"/>
+    <line x1="475" y1="780" x2="475" y2="810" class="arr" marker-end="url(#ar)"/>
+
+    <!-- 11a: User selects from choices -->
+    <g id="n11a" class="stp g-green" onclick="selectStep(25)">
+      <rect x="280" y="810" width="120" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="340" y="828" text-anchor="middle" dominant-baseline="central">11a · Selection</text>
+      <text class="ts" x="340" y="848" text-anchor="middle" dominant-baseline="central">From choices</text></g>
+
+    <!-- 11b: User selects custom choice -->
+    <g id="n11b" class="stp g-coral" onclick="selectStep(26)">
+      <rect x="415" y="810" width="120" height="56" rx="8" stroke-width="0.5"/>
+      <text class="th" x="475" y="828" text-anchor="middle" dominant-baseline="central">11b · Custom</text>
+      <text class="ts" x="475" y="848" text-anchor="middle" dominant-baseline="central">Outside choices</text></g>
+
+  </svg>
+
+  <div id="cap" class="cap"></div>
+
+  <table class="dbt" id="dbtable">
+    <tr id="r_status"><td>Record status</td><td id="v_status"></td></tr>
+    <tr id="r_template"><td>Template ID</td><td id="v_template"></td></tr>
+    <tr id="r_version"><td>Version</td><td id="v_version"></td></tr>
+    <tr id="r_valid"><td>Validation count</td><td id="v_valid"></td></tr>
+    <tr id="r_rxn"><td>Reaction name</td><td id="v_rxn"></td></tr>
+    <tr id="r_smiles"><td>SMILES</td><td id="v_smiles" style="font-family:var(--font-mono)"></td></tr>
+    <tr id="r_cond"><td>Conditions</td><td id="v_cond"></td></tr>
+    <tr id="r_solv"><td>Solvent</td><td id="v_solv"></td></tr>
+    <tr id="r_ratio"><td>Ratio</td><td id="v_ratio"></td></tr>
+    <tr id="r_temp"><td>Temperature</td><td id="v_temp"></td></tr>
+    <tr id="r_react"><td>Reactants</td><td id="v_react"></td></tr>
+    <tr id="r_reag"><td>Reagent A choices</td><td id="v_reag"></td></tr>
+    <tr id="r_upref"><td>User preference</td><td id="v_upref"></td></tr>
+    <tr id="r_mpref"><td>Model preference</td><td id="v_mpref"></td></tr>
+  </table>
+
+  <div class="legend">
+    <span><span class="dot" style="background:#0F6E56"></span>Upload / Synthia</span>
+    <span><span class="dot" style="background:#534AB7"></span>RDF / lookup</span>
+    <span><span class="dot" style="background:#854F0B"></span>Decision</span>
+    <span><span class="dot" style="background:#3B6D11"></span>Template / validated</span>
+    <span><span class="dot" style="background:#993C1D"></span>Generic / override</span>
+    <span><span class="dot" style="background:#993556"></span>Condition Rec API</span>
+  </div>
+</div>
+
+<script>
+const D = '—';
+const TRIS = 'Tris(dibenzylideneacetone)dipalladium(0) ChemBeads';
+const MPB = '(2-Methylpropyl)boronic acid';
+const ETH = 'Ethyl isocyanate';
+const base = {status:D,template:D,version:D,valid:D,rxn:D,smiles:D,cond:D,solv:D,ratio:D,temp:D,react:D,reag:D,upref:D,mpref:D};
+const rdf = {rxn:'Suzuki coupling',cond:'NaBH(OAc)₃ or NaBH₃CN·ZnCl₂ or TiCl₄',solv:'dimethoxyethane/ethanol (2:1)',temp:'25',react:'1'};
+const reagList = [MPB,'(Bromomethyl)cyclohexane','(R)-(+)-2-Methyl-2-propanesulfinamide',TRIS,'Formyl-6-nitrochromone'];
+const trisTop = [TRIS,MPB,'(Bromomethyl)cyclohexane','(R)-(+)-2-Methyl-2-propanesulfinamide','Formyl-6-nitrochromone'];
+const mpbTop = [MPB,TRIS,'(Bromomethyl)cyclohexane','(R)-(+)-2-Methyl-2-propanesulfinamide','Formyl-6-nitrochromone'];
+const ethTop = [ETH,TRIS,MPB,'(Bromomethyl)cyclohexane','(R)-(+)-2-Methyl-2-propanesulfinamide','Formyl-6-nitrochromone'];
+const formylTop = ['Formyl-6-nitrochromone',MPB,'(Bromomethyl)cyclohexane','(R)-(+)-2-Methyl-2-propanesulfinamide',TRIS];
+const palladiumTop = ['Palladium Catalyst Complex',ETH,'Formyl-6-nitrochromone',MPB,'(Bromomethyl)cyclohexane','(R)-(+)-2-Methyl-2-propanesulfinamide',TRIS];
+const tmpl = {template:'11',version:'2',valid:'3'};
+const full = {...base,smiles:'CC(=O)Oc1ccccc1C(=O)O',...rdf,...tmpl,ratio:'2:1',reag:reagList};
+
+const steps = {
+1:{cap:'Step 1 — User uploads molecule data via the SynCoOp UI. Status: checking feasibility.',
+   data:{...base,status:'Checking feasibility',smiles:'CC(=O)Oc1ccccc1C(=O)O'},chg:['status','smiles'],table:true},
+2:{cap:'Step 2 — Molecule sent to Synthia for retrosynthesis.',data:{...base},chg:[],table:false},
+3:{cap:'Step 3 — RDF received back from Synthia. Status: feasible. Reaction, conditions, solvent and reactants are written to the record.',
+   data:{...base,status:'Feasible',smiles:'CC(=O)Oc1ccccc1C(=O)O',...rdf},
+   chg:['status','rxn','cond','solv','temp','react'],table:true},
+4:{cap:'Step 4 — Template lookup runs. Searches DB for existing Reaction Template matching (reaction name + conditions + # of reactants).',data:{...base},chg:[],table:false},
+5:{cap:'Decision — are conditions found in the matched template? Yes routes to 5a; No routes to 2a (generic conditions, no API call).',
+   data:{...base},chg:[],table:false},
+6:{cap:'5a (Yes) — we already have the template present. Conditions are served from it.',
+   data:{...full,status:'Template already present · conditions served',version:'1',valid:'0'},
+   chg:['status','template','version','valid','reag'],table:true},
+7:{cap:'2a (No) — generic template is created. No call is made to the Condition Recommendation API. Backend holds all data including Template ID 11, Version 1, Validation count 0.',
+   data:{...full,status:'Generic template created · no API call',version:'1',valid:'0'},
+   chg:['status','template','version','valid','cond','reag'],table:true},
+8:{cap:'Step 6 — SynCoOp sends the reaction template payload to the Condition Recommendation API: SMILES, number of reactants, conditions, reagents, choices, ratio, temperature. Highlighted rows are the fields sent.',
+   data:{...full,status:'Payload sent to Condition Rec API',version:'1',valid:'0'},
+   chg:['smiles','react','cond','reag','ratio','temp'],table:true},
+9:{cap:'Step 7 — Response received from the Condition Recommendation API. Model preference is written to the record.',
+   data:{...full,status:'Condition Rec API response received',mpref:TRIS,version:'1',valid:'0'},
+   chg:['status','mpref'],table:true},
+10:{cap:'Decision — does the user validate the model preference? Yes routes to 8a; No routes to 8b (user picks a different reagent).',
+   data:{...base},chg:[],table:false},
+11:{cap:'8 — User opens ready molecule in reaction viewer. Tris(dibenzylideneacetone)dipalladium(0) ChemBeads is default reagent choice (provided by model).',
+   data:{...full,status:'User validating ready molecule',version:'1',valid:'0',mpref:TRIS,upref:undefined,reag:trisTop},
+   chg:['status','version','valid','mpref','reag'],table:true},
+12:{cap:'8b (No) — user overrides and selects (2-Methylpropyl)boronic acid; it moves to the top of the reagent list while model preference stays Tris. Validation count is 4.',
+   data:{...full,status:'User overrode model preference',valid:'4',mpref:TRIS,upref:MPB,reag:mpbTop},
+   chg:['status','valid','upref','reag'],table:true},
+18:{cap:'8a — User validates with no change keeping the model preferred choice as is. Tris(dibenzylideneacetone)dipalladium(0) ChemBeads remains the selected reagent.',
+   data:{...full,status:'User validating ready molecule',version:'1',valid:'1',mpref:TRIS,upref:TRIS,reag:trisTop},
+   chg:['status','version','valid','upref','reag'],table:true},
+19:{cap:'8b — User selects other than the model preferred choice, but it is a choice from the Reagent A choices list.',
+   data:{...full,status:'User selected alternative reagent',version:'1',valid:'1',mpref:TRIS,upref:MPB,reag:mpbTop},
+   chg:['status','version','valid','upref','reag'],table:true},
+20:{cap:'8c — User enters a new choice completely outside the Reagent A choices list.',
+   data:{...full,status:'User entered custom reagent',version:'2',valid:'1',mpref:TRIS,upref:ETH,reag:ethTop},
+   chg:['status','version','valid','upref','reag'],table:true},
+21:{cap:'9a — New molecule upload with different SMILES but same reaction name, conditions, and reactants. Condition Recommendation API is called for model preference.',
+   data:{...full,status:'New molecule - API called',version:undefined,valid:undefined,mpref:'Formyl-6-nitrochromone',upref:undefined,reag:formylTop},
+   chg:['status','smiles','mpref','reag'],table:true},
+22:{cap:'9b — Same molecule re-upload (same SMILES, reaction name, conditions, and choices). Synthia is not called, Condition Recommendation API is not called. Model preference remains the same.',
+   data:{...full,status:'Same molecule - cached preference',version:undefined,valid:undefined,mpref:undefined,upref:undefined,reag:trisTop},
+   chg:['status'],table:true},
+23:{cap:'10a — User selects a value from the Reagent A choices. Version 1, Validation count 2. User preference is the selected choice from the list.',
+   data:{...full,status:'User selected from choices',version:'1',valid:'2',mpref:'Formyl-6-nitrochromone',upref:'Formyl-6-nitrochromone',reag:formylTop},
+   chg:['status','version','valid','upref'],table:true},
+24:{cap:'10b — User selects a custom choice outside the Reagent A choices list. Version 2, Validation count 1. User preference is the custom choice, different from model preference.',
+   data:{...full,status:'User entered custom choice',version:'2',valid:'1',mpref:'Formyl-6-nitrochromone',upref:'Palladium Catalyst Complex',reag:[`Palladium Catalyst Complex`,MPB,'(Bromomethyl)cyclohexane','(R)-(+)-2-Methyl-2-propanesulfinamide','Formyl-6-nitrochromone']},
+   chg:['status','version','valid','upref','reag'],table:true},
+25:{cap:'11a — User selects a value from the Reagent A choices. Version 1, Validation count 2. User preference is the selected choice from the list.',
+   data:{...full,status:'User selected from choices',version:'1',valid:'2',mpref:TRIS,upref:TRIS,reag:trisTop},
+   chg:['status','version','valid','upref'],table:true},
+26:{cap:'11b — User selects a custom choice outside the Reagent A choices list. Version 2, Validation count 1. User preference is the custom choice, different from model preference.',
+   data:{...full,status:'User entered custom choice',version:'2',valid:'1',mpref:TRIS,upref:'Sodium Formate',reag:[`Sodium Formate`,TRIS,MPB,'(Bromomethyl)cyclohexane','(R)-(+)-2-Methyl-2-propanesulfinamide']},
+   chg:['status','version','valid','upref','reag'],table:true},
+27:{cap:'12a — New molecule upload with different SMILES but same reaction name, conditions, and reactants from Synthia. Condition Recommendation API is called for model preference.',
+   data:{...full,status:'New molecule - API called',version:undefined,valid:undefined,mpref:'Palladium Catalyst Complex',upref:undefined,reag:palladiumTop},
+   chg:['status','smiles','mpref','reag'],table:true},
+28:{cap:'12b — Same molecule re-upload with different choices from the custom entry in 8c. Synthia is not called. Condition Recommendation API is called since choices are not the same. Model preference is received.',
+   data:{...full,status:'Same molecule - choices differ, API called',version:undefined,valid:undefined,mpref:'Palladium Catalyst Complex',upref:undefined,reag:[`Palladium Catalyst Complex`,ETH,'Formyl-6-nitrochromone',TRIS,MPB,'(Bromomethyl)cyclohexane']},
+   chg:['status','mpref','reag'],table:true},
+29:{cap:'13a — User selects the model preference from the Reagent A choices. Version 3, Validation count 1. User preference matches model preference.',
+   data:{...full,status:'User selected model preference',version:'3',valid:'1',mpref:'Palladium Catalyst Complex',upref:'Palladium Catalyst Complex',reag:palladiumTop},
+   chg:['status','version','valid','upref'],table:true},
+31:{cap:'13c — User selects a different choice from the Reagent A list (other than model preference). Version 2, Validation count 2. User preference is the selected choice from the list.',
+   data:{...full,status:'User selected different choice',version:'2',valid:'2',mpref:'Palladium Catalyst Complex',upref:ETH,reag:palladiumTop},
+   chg:['status','version','valid','upref'],table:true},
+30:{cap:'13b — User selects a custom choice outside the Reagent A choices list. Version 3, Validation count 1. User preference is the custom choice, different from model preference.',
+   data:{...full,status:'User entered custom choice',version:'3',valid:'1',mpref:'Palladium Catalyst Complex',upref:'Titanium Isopropoxide',reag:[`Titanium Isopropoxide`,'Palladium Catalyst Complex',ETH,'Formyl-6-nitrochromone',MPB]},
+   chg:['status','version','valid','upref','reag'],table:true},
+32:{cap:'14a — User selects the model preference from the Reagent A choices. Version 3, Validation count 1. User preference matches model preference.',
+   data:{...full,status:'User selected model preference',version:'3',valid:'1',mpref:'Palladium Catalyst Complex',upref:'Palladium Catalyst Complex',reag:[`Palladium Catalyst Complex`,ETH,'Formyl-6-nitrochromone',TRIS,MPB,'(Bromomethyl)cyclohexane']},
+   chg:['status','version','valid','upref'],table:true},
+33:{cap:'14b — User selects a different choice from the Reagent A list (other than model preference). Version 2, Validation count 2. User preference is the selected choice from the list.',
+   data:{...full,status:'User selected different choice',version:'2',valid:'2',mpref:'Palladium Catalyst Complex',upref:ETH,reag:[`Palladium Catalyst Complex`,ETH,'Formyl-6-nitrochromone',TRIS,MPB,'(Bromomethyl)cyclohexane']},
+   chg:['status','version','valid','upref'],table:true},
+34:{cap:'14c — User selects a custom choice outside the Reagent A choices list. Version 3, Validation count 1. User preference is the custom choice, different from model preference.',
+   data:{...full,status:'User entered custom choice',version:'3',valid:'1',mpref:'Palladium Catalyst Complex',upref:'Titanium Isopropoxide',reag:[`Titanium Isopropoxide`,'Palladium Catalyst Complex',ETH,'Formyl-6-nitrochromone',TRIS,MPB,'(Bromomethyl)cyclohexane']},
+   chg:['status','version','valid','upref','reag'],table:true}
+};
+const keys = ['status','template','version','valid','rxn','smiles','cond','solv','ratio','temp','react','reag','upref','mpref'];
+const totalSteps = 34;
+
+function selectStep(n){
+  const s = steps[n];
+  for(let i=1;i<=totalSteps;i++){const el=document.getElementById('n'+i); if(el) el.classList.toggle('sel', i===n);}
+  document.getElementById('cap').textContent = s.cap;
+  document.getElementById('dbtable').style.display = s.table ? '' : 'none';
+  keys.forEach(k=>{
+    const cell = document.getElementById('v_'+k);
+    const row = document.getElementById('r_'+k);
+    const val = s.data[k];
+    const empty = (val === D || val === undefined);
+    row.style.display = empty ? 'none' : '';
+    if(Array.isArray(val)){
+      cell.textContent = '';
+      val.forEach((v,i)=>{const d=document.createElement('div');d.textContent=v;d.style.padding='1px 0';if(i===0 && v !== MPB)d.className='topPick';cell.appendChild(d);});
+    } else { cell.textContent = val; }
+    row.classList.toggle('chg', s.chg.includes(k));
+  });
+}
+selectStep(1);
+</script>
+</body>
+</html>
