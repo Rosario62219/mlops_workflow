@@ -5,7 +5,8 @@ Interactive decision-flow diagram for BA/process documentation on SynCoOp's Cond
 ## Files
 
 - **SynCoOp_Condition_Recommendation_API_Flow (1).html** - Interactive flowchart with clickable steps and database state table
-- **Continuation_Prompt_SynCoOp_Flow.md** - Documentation of the workflow
+- **WORKFLOW_SUMMARY.md** - Comprehensive step-by-step explanation of all workflow steps (📖 **START HERE**)
+- **Continuation_Prompt_SynCoOp_Flow.md** - Initial workflow specification document
 
 ## How to View
 
