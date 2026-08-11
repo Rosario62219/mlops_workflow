@@ -390,7 +390,7 @@ const steps = {
 27:{cap:'12a — New molecule upload with different SMILES but same reaction name, conditions, and reactants from Synthia. Condition Recommendation API is called for model preference.',
    data:{...full,status:'New molecule - API called',version:undefined,valid:undefined,mpref:'Palladium Catalyst Complex',upref:undefined,reag:palladiumTop},
    chg:['status','smiles','mpref','reag'],table:true},
-28:{cap:'12b — Same molecule re-upload with different choices from the custom entry in 8c. Synthia is not called. Condition Recommendation API is NOT called. Model preference remains the same as Step 8.',
+28:{cap:'12b — Same molecule re-upload with different choices from the custom entry in 8c. Synthia is not called. Condition Recommendation API is NOT called since it is the same molecule for which Condition Recommendation API has been called previously. Model preference remains the same as Step 8.',
    data:{...full,status:'Same molecule - choices differ, no API call',version:undefined,valid:undefined,mpref:TRIS,upref:undefined,reag:ethTop},
    chg:['status','reag'],table:true},
 29:{cap:'13a — User selects the model preference from the Reagent A choices. Version 3, Validation count 1. User preference matches model preference.',
