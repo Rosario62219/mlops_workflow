@@ -226,12 +226,12 @@
       <text class="th" x="515" y="1008" text-anchor="middle" dominant-baseline="central">14c · Custom</text>
       <text class="ts" x="515" y="1028" text-anchor="middle" dominant-baseline="central">Outside choices</text></g>
 
-    <!-- 12b: Same molecule (different choices) - API called -->
-    <g id="n12b" class="stp g-pink" onclick="selectStep(28)">
+    <!-- 12b: Same molecule (different choices) - API NOT called -->
+    <g id="n12b" class="stp g-purple" onclick="selectStep(28)">
       <rect x="520" y="700" width="150" height="56" rx="8" stroke-width="0.5"/>
       <text class="th" x="595" y="716" text-anchor="middle" dominant-baseline="central" style="font-size:11px">12b · Same molecule</text>
       <text class="ts" x="595" y="732" text-anchor="middle" dominant-baseline="central" style="font-size:10px">Choices different</text>
-      <text class="ts" x="595" y="746" text-anchor="middle" dominant-baseline="central" style="font-size:10px">(API Called)</text></g>
+      <text class="ts" x="595" y="746" text-anchor="middle" dominant-baseline="central" style="font-size:10px">(No API call)</text></g>
 
     <!-- 9a: New molecule (different SMILES) - API called -->
     <g id="n9a" class="stp g-pink" onclick="selectStep(21)">
@@ -390,9 +390,9 @@ const steps = {
 27:{cap:'12a — New molecule upload with different SMILES but same reaction name, conditions, and reactants from Synthia. Condition Recommendation API is called for model preference.',
    data:{...full,status:'New molecule - API called',version:undefined,valid:undefined,mpref:'Palladium Catalyst Complex',upref:undefined,reag:palladiumTop},
    chg:['status','smiles','mpref','reag'],table:true},
-28:{cap:'12b — Same molecule re-upload with different choices from the custom entry in 8c. Synthia is not called. Condition Recommendation API is called since choices are not the same. Model preference is received.',
-   data:{...full,status:'Same molecule - choices differ, API called',version:undefined,valid:undefined,mpref:'Palladium Catalyst Complex',upref:undefined,reag:[`Palladium Catalyst Complex`,ETH,'Formyl-6-nitrochromone',TRIS,MPB,'(Bromomethyl)cyclohexane']},
-   chg:['status','mpref','reag'],table:true},
+28:{cap:'12b — Same molecule re-upload with different choices from the custom entry in 8c. Synthia is not called. Condition Recommendation API is NOT called. Model preference remains the same as Step 8.',
+   data:{...full,status:'Same molecule - choices differ, no API call',version:undefined,valid:undefined,mpref:TRIS,upref:undefined,reag:ethTop},
+   chg:['status','reag'],table:true},
 29:{cap:'13a — User selects the model preference from the Reagent A choices. Version 3, Validation count 1. User preference matches model preference.',
    data:{...full,status:'User selected model preference',version:'3',valid:'1',mpref:'Palladium Catalyst Complex',upref:'Palladium Catalyst Complex',reag:palladiumTop},
    chg:['status','version','valid','upref'],table:true},
@@ -402,14 +402,14 @@ const steps = {
 30:{cap:'13b — User selects a custom choice outside the Reagent A choices list. Version 3, Validation count 1. User preference is the custom choice, different from model preference.',
    data:{...full,status:'User entered custom choice',version:'3',valid:'1',mpref:'Palladium Catalyst Complex',upref:'Titanium Isopropoxide',reag:[`Titanium Isopropoxide`,'Palladium Catalyst Complex',ETH,'Formyl-6-nitrochromone',MPB]},
    chg:['status','version','valid','upref','reag'],table:true},
-32:{cap:'14a — User selects the model preference from the Reagent A choices. Version 3, Validation count 1. User preference matches model preference.',
-   data:{...full,status:'User selected model preference',version:'3',valid:'1',mpref:'Palladium Catalyst Complex',upref:'Palladium Catalyst Complex',reag:[`Palladium Catalyst Complex`,ETH,'Formyl-6-nitrochromone',TRIS,MPB,'(Bromomethyl)cyclohexane']},
+32:{cap:'14a — User selects the model preference from the Reagent A choices. Version 2, Validation count 2. User preference matches model preference.',
+   data:{...full,status:'User selected model preference',version:'2',valid:'2',mpref:TRIS,upref:TRIS,reag:ethTop},
    chg:['status','version','valid','upref'],table:true},
-33:{cap:'14b — User selects a different choice from the Reagent A list (other than model preference). Version 2, Validation count 2. User preference is the selected choice from the list.',
-   data:{...full,status:'User selected different choice',version:'2',valid:'2',mpref:'Palladium Catalyst Complex',upref:ETH,reag:[`Palladium Catalyst Complex`,ETH,'Formyl-6-nitrochromone',TRIS,MPB,'(Bromomethyl)cyclohexane']},
-   chg:['status','version','valid','upref'],table:true},
+33:{cap:'14b — User selects a different choice from the Reagent A list (other than model preference). Version 2, Validation count 3. User preference is the selected choice from the list.',
+   data:{...full,status:'User selected different choice',version:'2',valid:'3',mpref:TRIS,upref:ETH,reag:ethTop},
+   chg:['status','valid','upref'],table:true},
 34:{cap:'14c — User selects a custom choice outside the Reagent A choices list. Version 3, Validation count 1. User preference is the custom choice, different from model preference.',
-   data:{...full,status:'User entered custom choice',version:'3',valid:'1',mpref:'Palladium Catalyst Complex',upref:'Titanium Isopropoxide',reag:[`Titanium Isopropoxide`,'Palladium Catalyst Complex',ETH,'Formyl-6-nitrochromone',TRIS,MPB,'(Bromomethyl)cyclohexane']},
+   data:{...full,status:'User entered custom choice',version:'3',valid:'1',mpref:TRIS,upref:'Titanium Isopropoxide',reag:[`Titanium Isopropoxide`,ETH,TRIS,MPB,'(Bromomethyl)cyclohexane','(R)-(+)-2-Methyl-2-propanesulfinamide']},
    chg:['status','version','valid','upref','reag'],table:true}
 };
 const keys = ['status','template','version','valid','rxn','smiles','cond','solv','ratio','temp','react','reag','upref','mpref'];
